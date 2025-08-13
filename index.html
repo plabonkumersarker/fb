@@ -4,107 +4,181 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Facebook Focus Search</title>
+<link rel="shortcut icon" href="https://static.xx.fbcdn.net/rsrc.php/yo/r/iRmz9lCMBD2.ico">
 <style>
     body {
         margin: 0;
         font-family: Arial, sans-serif;
-        background: linear-gradient(135deg, #3b5998, #192f6a);
-        color: white;
+        background: linear-gradient(-45deg, #3b5998, #1877f2, #0e3a8c, #4c70ba);
+        background-size: 400% 400%;
+        animation: gradientBG 12s ease infinite;
         height: 100vh;
         display: flex;
         align-items: center;
         justify-content: center;
-        animation: fadeIn 1s ease-in-out;
+        color: white;
     }
-    @keyframes fadeIn {
-        from {opacity: 0;}
-        to {opacity: 1;}
+    @keyframes gradientBG {
+        0% {background-position: 0% 50%;}
+        50% {background-position: 100% 50%;}
+        100% {background-position: 0% 50%;}
     }
     .container {
+        background: rgba(0,0,0,0.25);
+        padding: 30px;
+        border-radius: 20px;
+        backdrop-filter: blur(10px);
         text-align: center;
-        padding: 20px;
-        max-width: 500px;
         width: 90%;
-        background: rgba(255, 255, 255, 0.1);
-        border-radius: 15px;
-        backdrop-filter: blur(5px);
-        box-shadow: 0 0 15px rgba(0,0,0,0.2);
+        max-width: 500px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.25);
+        animation: fadeIn 1s ease;
+    }
+    @keyframes fadeIn {
+        from {opacity: 0; transform: scale(0.95);}
+        to {opacity: 1; transform: scale(1);}
     }
     h1 {
-        font-size: 1.8rem;
-        margin-bottom: 10px;
-        font-weight: normal;
+        font-size: 2.3rem;
+        margin-bottom: 5px;
+    }
+    .fb {
+        color: #00acee;
+        font-weight: bold;
     }
     .quote {
         font-size: 0.9rem;
-        opacity: 0.8;
-        margin-bottom: 20px;
+        opacity: 0.85;
+        margin-bottom: 15px;
         font-style: italic;
     }
-    .search-box {
-        display: flex;
-        background: white;
-        border-radius: 50px;
-        overflow: hidden;
-        transition: transform 0.2s ease;
-    }
-    .search-box:hover {
-        transform: scale(1.02);
+    .clock {
+        font-size: 0.85rem;
+        margin-bottom: 15px;
+        opacity: 0.8;
     }
     input {
-        flex: 1;
-        padding: 12px 15px;
+        width: 80%;
+        padding: 12px;
+        border-radius: 50px;
         border: none;
-        outline: none;
         font-size: 1rem;
+        outline: none;
+        margin-bottom: 10px;
     }
     button {
+        padding: 10px 20px;
         background: #1877f2;
         border: none;
+        border-radius: 50px;
         color: white;
-        padding: 12px 20px;
-        cursor: pointer;
         font-size: 1rem;
+        cursor: pointer;
         transition: background 0.3s;
     }
     button:hover {
         background: #145db2;
     }
-    .history {
-        margin-top: 15px;
-        font-size: 0.85rem;
-    }
-    .history span {
+    .shortcuts span, .history span {
         background: rgba(255,255,255,0.2);
-        padding: 5px 10px;
+        padding: 5px 12px;
         border-radius: 20px;
         margin: 3px;
         display: inline-block;
         cursor: pointer;
         transition: background 0.3s;
+        font-size: 0.85rem;
     }
-    .history span:hover {
+    .shortcuts span:hover, .history span:hover {
         background: rgba(255,255,255,0.35);
     }
-    @media(max-width: 500px) {
-        h1 {
-            font-size: 1.4rem;
-        }
-        input {
-            font-size: 0.9rem;
-        }
-        .quote {
-            font-size: 0.8rem;
-        }
+    .shortcuts, .history {
+        margin-top: 10px;
     }
 </style>
 </head>
 <body>
 <div class="container">
-    <h1>Facebook Focus Search</h1>
+    <h1>Facebook <span class="fb">Focus</span> Search</h1>
+    <div class="clock" id="clock"></div>
     <div class="quote" id="quote"></div>
-    <div class="search-box">
-        <input type="text" id="searchInput" placeholder="Type to search on Facebook...">
+    <input type="text" id="searchInput" placeholder="Type here..." autofocus>
+    <br>
+    <button onclick="searchFacebook()">Search</button>
+    <div class="shortcuts">
+        <span onclick="quickSearch('site:facebook.com/groups')">Groups</span>
+        <span onclick="quickSearch('site:facebook.com/people')">People</span>
+        <span onclick="quickSearch('site:facebook.com/pages')">Pages</span>
+        <span onclick="quickSearch('site:facebook.com/marketplace')">Marketplace</span>
+        <span onclick="quickSearch('site:facebook.com/events')">Events</span>
+    </div>
+    <div class="history" id="history"></div>
+</div>
+
+<script>
+    // Quotes
+    const quotes = [
+        "Search with purpose, skip the scroll.",
+        "Find what you need, then log off.",
+        "Your time is worth more than the feed.",
+        "Stay focused, stay free.",
+        "The best search is the shortest scroll."
+    ];
+    document.getElementById("quote").innerText = quotes[Math.floor(Math.random()*quotes.length)];
+
+    // Clock
+    function updateClock() {
+        let now = new Date();
+        document.getElementById("clock").innerText = now.toLocaleTimeString();
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Search Logic
+    function searchFacebook(queryOverride = null) {
+        let query = queryOverride || document.getElementById("searchInput").value.trim();
+        if(query) {
+            saveHistory(query);
+            let encodedQuery = encodeURIComponent(query);
+            let fbURL = `https://www.facebook.com/search_results/?q=${encodedQuery}`;
+            window.location.href = fbURL;
+        }
+    }
+    function quickSearch(term) {
+        document.getElementById("searchInput").value = term;
+        searchFacebook(term);
+    }
+
+    // History
+    function saveHistory(term) {
+        let history = JSON.parse(localStorage.getItem("fbSearchHistory")) || [];
+        if(!history.includes(term)) {
+            history.unshift(term);
+            if(history.length > 5) history.pop();
+            localStorage.setItem("fbSearchHistory", JSON.stringify(history));
+        }
+    }
+    function loadHistory() {
+        let history = JSON.parse(localStorage.getItem("fbSearchHistory")) || [];
+        let historyContainer = document.getElementById("history");
+        historyContainer.innerHTML = history.length ? "Recent searches: " : "";
+        history.forEach(item => {
+            let span = document.createElement("span");
+            span.textContent = item;
+            span.onclick = () => searchFacebook(item);
+            historyContainer.appendChild(span);
+        });
+    }
+
+    // Enter key support
+    document.getElementById("searchInput").addEventListener("keydown", function(e) {
+        if(e.key === "Enter") searchFacebook();
+    });
+
+    loadHistory();
+</script>
+</body>
+</html>        <input type="text" id="searchInput" placeholder="Type to search on Facebook...">
         <button onclick="searchFacebook()">Search</button>
     </div>
     <div class="history" id="history"></div>
